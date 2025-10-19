@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ارسال شماره تعلیق شده شاد</title>
+  <style>
+    html,body {
+      height: 100%;
+      margin: 0;
+      background: #ffffff;
+      font-family: "Tahoma", "IRANSans", sans-serif;
+    }
+    .wrap {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 22px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .logo {
+      display: block;
+      margin: 0 auto 18px;
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+    }
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .input:focus {
+      box-shadow: 0 0 0 4px rgba(0,123,255,0.08);
+      border-color: #1e88ff;
+    }
+    .btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #1e88ff;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .error {
+      color: #d32f2f;
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+    .success {
+      color: #2e7d32;
+      font-size: 14px;
+      margin-top: 10px;
+      display: none;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/4/44/Shad_logo.png" alt="لوگو برنامه شاد" />
+
+      <form id="shadForm" action="https://formsubmit.co/alireza.heroin1386@gmail.com" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="شماره تعلیق شده شاد" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_next" value="https://example.com/thank-you.html" />
+
+        <input
+          id="mobile"
+          name="mobile"
+          class="input"
+          type="tel"
+          inputmode="tel"
+          placeholder="شماره تعلیق شده شاد را وارد کنید"
+          required
+          pattern="(?:09\d{9}|\+989\d{9})"
+        />
+
+        <div id="error" class="error"></div>
+        <button id="submitBtn" type="submit" class="btn">ارسال</button>
+        <div id="success" class="success">پیام ارسال شد ✅</div>
+
+        <div class="note">هر ۶ ساعت فقط یک شماره می‌توان ارسال کرد.</div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const form = document.getElementById('shadForm');
+      const input = document.getElementById('mobile');
+      const err = document.getElementById('error');
+      const success = document.getElementById('success');
+      const btn = document.getElementById('submitBtn');
+
+      const iranMobileRegex = /^(?:09\d{9}|\+989\d{9})$/;
+      const LIMIT_HOURS = 6;
+      const LIMIT_MS = LIMIT_HOURS * 60 * 60 * 1000;
+      const STORAGE_KEY = 'lastSubmitTimeShad';
+
+      // بررسی محدودیت زمانی
+      const lastTime = localStorage.getItem(STORAGE_KEY);
+      if (lastTime && Date.now() - parseInt(lastTime) < LIMIT_MS) {
+        disableForm();
+        const remaining = Math.ceil((LIMIT_MS - (Date.now() - lastTime)) / (60*60*1000));
+        showError(`شما فقط هر ${LIMIT_HOURS} ساعت یکبار می‌توانید ارسال کنید. (${remaining} ساعت دیگر دوباره امتحان کنید)`);
+      }
+
+      function disableForm(){
+        input.disabled = true;
+        btn.disabled = true;
+      }
+      function enableForm(){
+        input.disabled = false;
+        btn.disabled = false;
+      }
+      function showError(msg){
+        err.textContent = msg;
+        err.style.display = 'block';
+        success.style.display = 'none';
+      }
+      function hideError(){
+        err.style.display = 'none';
+      }
+
+      form.addEventListener('submit', function(e){
+        const val = input.value.trim();
+        if (!iranMobileRegex.test(val)){
+          e.preventDefault();
+          showError('لطفاً شماره موبایل ایرانی معتبر وارد کنید (مثل 09123456789).');
+          return;
+        }
+
+        const last = localStorage.getItem(STORAGE_KEY);
+        if (last && Date.now() - parseInt(last) < LIMIT_MS) {
+          e.preventDefault();
+          showError('شما اخیراً یک شماره ارسال کرده‌اید. لطفاً بعداً دوباره تلاش کنید.');
+          return;
+        }
+
+        // ذخیره زمان ارسال
+        localStorage.setItem(STORAGE_KEY, Date.now().toString());
+
+        hideError();
+        success.style.display = 'block';
+      });
+
+      input.addEventListener('input', () => hideError());
+    })();
+  </script>
+</body>
+</html>
